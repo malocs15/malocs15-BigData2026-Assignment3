@@ -26,6 +26,10 @@ All randomness is seeded (CV seeds 42, 7, 2026), so the outputs are byte-identic
 
 `submissions/v4_*.csv`: the v3 models retrained with other seed triples (CV 0.4199–0.4220); they differ from v3 on 8–144 of the 10,000 test wines.
 
+| File | CV QWK | Public LB |
+|---|---|---|
+| `submissions/v4_cbm_lgbm_s11-12-13.csv` | 0.4220 | 0.4460 |
+
 Thresholds: v1/v2 use Nelder-Mead only (`fit_t_nm`); v3 adds a coordinate search (`fit_t`), which escapes the local optimum where Nelder-Mead stops.
 
 ## Report figures and analysis
