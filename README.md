@@ -29,6 +29,9 @@ All randomness is seeded (CV seeds 42, 7, 2026), so the outputs are byte-identic
 | File | CV QWK | Public LB |
 |---|---|---|
 | `submissions/v4_cbm_lgbm_s11-12-13.csv` | 0.4220 | 0.4460 |
+| `submissions/v4_cbm_lgbm_s21-22-23.csv` | 0.4212 | 0.4470 |
+| `submissions/v4_cbm_s1-2-3.csv` | 0.4203 | 0.4433 |
+| `submissions/v4_cbm_s21-22-23.csv` | 0.4199 | 0.4440 |
 
 Thresholds: v1/v2 use Nelder-Mead only (`fit_t_nm`); v3 adds a coordinate search (`fit_t`), which escapes the local optimum where Nelder-Mead stops.
 
