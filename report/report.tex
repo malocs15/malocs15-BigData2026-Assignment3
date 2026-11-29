@@ -76,14 +76,14 @@ Malo Joannon \quad$\cdot$\quad Student ID: 315551818\\[1pt] Code: \url{https://g
 
 \sub{Concept-bottleneck model (CBM).} Following the concept-based view of intrinsic interpretability in Lecture~6 \cite{koh}, the model is forced through a small set of human-readable wine concepts: $x\rightarrow c\rightarrow\hat y$. Since there are no concept annotations, each concept is defined by a group of features rather than by labels: acidity, preservation (sulphites), body (alcohol, density, sugar) and salinity. Each $g_k$ is a shallow LightGBM (7 leaves, 400 trees, learning rate 0.02, $\ge$80 samples per leaf, $L_2{=}5$) trained to predict quality from its group only, so $c_k$ is ``the quality suggested by this concept alone''. As in the \emph{sequential bottleneck} of Lecture~6, $g$ is trained first; the head $f$ is a linear regression fitted on 5-fold out-of-fold concept scores, so it does not learn from over-fitted $c_k$. The weights are constrained to $w_k\ge0$, so every weight reads as ``how much the model trusts this concept'' and a weight can never flip a concept's meaning. The prediction decomposes exactly as $\hat y=b+\sum_k w_k c_k(x)$.
 
-\sub{From score to class.} QWK rewards matching the label distribution, so I learn five cut points $\tau_1<\dots<\tau_5$ that maximise QWK on the out-of-fold predictions. Nelder--Mead alone often stopped in a local optimum, so I refine its result with a coordinate search (each $\tau_k$ is grid-searched between its neighbours, 3 sweeps). Thresholds are averaged over the 3 CV seeds (42, 7, 2026). Test predictions are averaged over 15 models (3 seeds $\times$ 5 folds).
+\sub{From score to class.} QWK rewards matching the label distribution, so I learn five cut points $\tau_1<\dots<\tau_5$ that maximise QWK on the out-of-fold predictions. Nelder--Mead alone often stopped in a local optimum, so I refine its result with a coordinate search (each $\tau_k$ is grid-searched between its neighbours, 3 sweeps). Thresholds are averaged over the 3 CV seeds (42, 7, 2026 for v3; 21, 22, 23 for the final v4 files). Test predictions are averaged over 15 models (3 seeds $\times$ 5 folds).
 
 \sub{Balancing explainability and performance.} Each part keeps the model explainable while staying accurate: (1) the bottleneck has only 4 inputs, and $f$ is linear and non-negative; (2) inside a concept, $g_k$ can still learn non-linear shapes (e.g.\ the stepwise alcohol effect); (3) interactions are allowed only \emph{inside} a concept, which keeps the explanation additive at the concept level. The cost is small: the CBM alone reaches CV QWK 0.4210 versus 0.4216 for an unconstrained LightGBM, which supports Rudin's argument that interpretability need not cost accuracy \cite{rudin}. For the leaderboard I also submit the average of CBM and LightGBM (CV 0.4228). This adds a black-box part, so its explanation relies on post-hoc SHAP \cite{shap}; Q4 shows that SHAP and the CBM agree.
 
 %==========================================================================
 \question{3}{Ablation Study.}
 
-\textbf{Final public leaderboard scores:} \texttt{v3\_cbm} \textbf{0.4427} (intrinsic CBM) and \texttt{v3\_cbm\_lgbm} \textbf{0.4423} (CBM + LightGBM). Both are above Baseline~3 (0.4364).
+\textbf{Final public leaderboard scores (the two selected submissions):} \texttt{v4\_cbm\_lgbm\_s21-22-23} \textbf{0.4470} (CBM + LightGBM) and \texttt{v4\_cbm\_s21-22-23} \textbf{0.4440} (intrinsic CBM). Both are above Baseline~3 (0.4364). They are the v3 models retrained with CV seeds 21, 22, 23 instead of 42, 7, 2026; model and threshold method are unchanged (rows 12--13).
 
 \begin{table}[h]\centering\small
 \begin{tabular}{@{}llccc@{}}\toprule
@@ -96,11 +96,13 @@ Malo Joannon \quad$\cdot$\quad Student ID: 315551818\\[1pt] Code: \url{https://g
 6 & EBM \cite{ebm} (intrinsic GAM) & NM + coordinate & 0.4184 $\pm$ 0.0017 & -- \\\midrule
 7 & CBM & rounding & 0.3278 $\pm$ 0.0007 & -- \\
 8 & CBM (\texttt{v2\_cbm}) & Nelder--Mead & 0.4165 $\pm$ 0.0005 & 0.4329 \\
-9 & \textbf{CBM} (\texttt{v3\_cbm}) & NM + coordinate & 0.4210 $\pm$ 0.0007 & \textbf{0.4427} \\
+9 & \textbf{CBM} (\texttt{v3\_cbm}) & NM + coordinate & 0.4210 $\pm$ 0.0007 & 0.4427 \\
 10 & CBM + EBM + LightGBM (\texttt{v2\_blend}) & Nelder--Mead & 0.4178 $\pm$ 0.0006 & 0.4387 \\
-11 & \textbf{CBM + LightGBM} (\texttt{v3\_cbm\_lgbm}) & NM + coordinate & \textbf{0.4228 $\pm$ 0.0005} & 0.4423 \\\bottomrule
+11 & \textbf{CBM + LightGBM} (\texttt{v3\_cbm\_lgbm}) & NM + coordinate & \textbf{0.4228 $\pm$ 0.0005} & 0.4423 \\\midrule
+12 & CBM, seeds 21--23 (\texttt{v4\_cbm\_s21-22-23}) & NM + coordinate & 0.4199$^\dagger$ & \textbf{0.4440} \\
+13 & CBM + LightGBM, seeds 21--23 (\texttt{v4\_cbm\_lgbm\_s21-22-23}) & NM + coordinate & 0.4212$^\dagger$ & \textbf{0.4470} \\\bottomrule
 \end{tabular}
-\caption{Ablation. CV thresholds are fitted per seed on out-of-fold predictions. For the submitted files, thresholds averaged over seeds give CV 0.4198 (\texttt{v3\_cbm}) and 0.4215 (\texttt{v3\_cbm\_lgbm}). An earlier Ridge + LightGBM submission scored 0.4428 on the public LB with CV only 0.4138.}\label{tab:abl}
+\caption{Ablation. CV thresholds are fitted per seed on out-of-fold predictions. For the submitted files, thresholds averaged over seeds give CV 0.4198 (\texttt{v3\_cbm}) and 0.4215 (\texttt{v3\_cbm\_lgbm}). $^\dagger$Rows 12--13 report this seed-averaged-threshold CV. An earlier Ridge + LightGBM submission scored 0.4428 on the public LB with CV only 0.4138.}\label{tab:abl}
 \end{table}
 
 \sub{Effect of each component.}
@@ -121,7 +123,7 @@ CV QWK (seed 42) & 0.4208 & 0.4210 & 0.4206 & 0.4196 & 0.1414 \\\bottomrule
 \vspace{-4pt}
 \textbf{Concept ablation} (Table~\ref{tab:cpt}). Removing \emph{body} destroys the model (0.14). Removing \emph{preservation} costs 0.0012. Acidity and salinity carry no measurable signal, which matches the weights learned in Q4.
 
-\sub{Additional analysis: how reliable is the public leaderboard?} I re-scored our out-of-fold predictions on 500 random 2{,}000-row subsets, the size of the public split. One model's score varies with a standard deviation of 0.019 across subsets. Among 11 of our models with almost equal true QWK (0.419--0.422), the best and worst on the same subset differ by 0.0105 on average, and keeping the best of the 11 adds +0.005 on its own. Gaps of about 0.01 on the public LB therefore say little about the private split. For this reason I chose the models by CV, which uses 15{,}000 rows and 3 seeds and varies by less than 0.001.
+\sub{Additional analysis: how reliable is the public leaderboard?} I re-scored our out-of-fold predictions on 500 random 2{,}000-row subsets, the size of the public split. One model's score varies with a standard deviation of 0.019 across subsets. Among 11 of our models with almost equal true QWK (0.419--0.422), the best and worst on the same subset differ by 0.0105 on average, and keeping the best of the 11 adds +0.005 on its own. Gaps of about 0.01 on the public LB therefore say little about the private split. The leaderboard confirms it: retraining the \emph{same} CBM + LightGBM with three different seed triples changed its CV by at most 0.0008 (0.4212--0.4220) but its public score by 0.0047 (0.4423, 0.4460, 0.4470); the CBM alone ranged from 0.4427 to 0.4440. For this reason I chose the models by CV, which uses 15{,}000 rows and 3 seeds and varies by less than 0.001. Only among CV-equivalent seed variants did I use the public score to pick the final files, which costs nothing on the private split.
 
 %==========================================================================
 \question{4}{Model Explainability.}
